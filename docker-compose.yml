@@ -1,0 +1,106 @@
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: filerskeepers_mongodb
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - filerskeepers_network
+
+  redis:
+    image: redis:7.2-alpine
+    container_name: filerskeepers_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - filerskeepers_network
+
+  db-init:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.init
+    container_name: filerskeepers_db_init
+    env_file:
+      - .env
+    depends_on:
+      - mongodb
+    networks:
+      - filerskeepers_network
+    restart: "no"
+
+  # crawler:
+  #   build:
+  #     context: .
+  #     dockerfile: docker/Dockerfile.crawler
+  #   container_name: filerskeepers_crawler
+  #   restart: "no"
+  #   env_file:
+  #     - .env
+  #   volumes:
+  #     - ./logs:/app/logs
+  #     - ./data:/app/data
+  #     - ./tests:/app/tests
+  #     - ./src:/app/src
+  #   depends_on:
+  #     - mongodb
+  #     - redis
+  #     - db-init
+  #   networks:
+  #     - filerskeepers_network
+
+  scheduler:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.scheduler
+    container_name: filerskeepers_scheduler
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./logs:/app/logs
+      - ./data:/app/data
+      - ./tests:/app/tests
+      - ./src:/app/src
+    depends_on:
+      - mongodb
+      - redis
+      - db-init
+    networks:
+      - filerskeepers_network
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api
+    container_name: filerskeepers_api
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./logs:/app/logs
+      - ./tests:/app/tests
+      - ./src:/app/src
+    depends_on:
+      - mongodb
+      - redis
+      - db-init
+    networks:
+      - filerskeepers_network
+
+volumes:
+  mongodb_data:
+  redis_data:
+
+networks:
+  filerskeepers_network:
+    driver: bridge
