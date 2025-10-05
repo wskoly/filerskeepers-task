@@ -83,8 +83,7 @@ app = FastAPI(
     ### API Key Formats
     - Demo keys: Read-only access, expires in 24 hours
     - Admin keys: Full access, managed by administrators
-    
-    For production use, contact your administrator to get a permanent API key.
+
     """,
     version="1.0.0",
     lifespan=lifespan,

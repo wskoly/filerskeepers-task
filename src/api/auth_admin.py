@@ -143,7 +143,10 @@ async def create_api_key(
     current_admin: AdminUser = Depends(get_current_admin_user),
     database=Depends(get_database),
 ):
-    """Create a new API key (Admin only)."""
+    """Create a new API key (Admin only).
+    Use following for permissions:
+    ["books:read", "changes:read"]
+    """
     try:
         auth_mgr = AuthManager(database)
         api_key_obj = await auth_mgr.create_api_key(

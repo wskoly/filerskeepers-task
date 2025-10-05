@@ -107,7 +107,7 @@ filerskeepers-task/
 
 1. **Clone the repository**
 ```bash
-git clone <repository-url>
+git clone https://github.com/wskoly/filerskeepers-task.git
 cd filerskeepers-task
 ```
 
@@ -216,8 +216,6 @@ docker exec filerskeepers_crawler python -m src.crawler.main
 # Check logs
 docker logs filerskeepers_api --tail=50
 docker logs filerskeepers_scheduler --tail=50
-docker logs filerskeepers_crawler --tail=50
-
 ```
 
 ## 🗄️ Database Schema
@@ -267,12 +265,6 @@ docker exec filerskeepers_api python -m src.utilities.database_init
 # Database access
 docker exec -it filerskeepers_mongodb mongosh filerskeepers
 
-# Check statistics
-docker exec -it filerskeepers_mongodb mongosh filerskeepers --eval "
-db.books.countDocuments();
-db.change_logs.countDocuments();
-db.api_keys.countDocuments();
-"
 ```
 
 ## 🐛 Troubleshooting
@@ -293,14 +285,7 @@ db.api_keys.countDocuments();
    docker exec filerskeepers_redis redis-cli ping
    ```
 
-3. **API Key Not Working**
-   ```bash
-   # Recreate API key
-   docker exec filerskeepers_api python -m src.utilities.create_api_key \
-     --username admin --description "New Key"
-   ```
-
-4. **Crawler Errors**
+3. **Crawler Errors**
    ```bash
    # Check logs and reduce concurrency
    docker logs filerskeepers_crawler

@@ -247,6 +247,9 @@ class ChangeDetector(LoggerMixin):
     async def generate_change_report(self, days: int = 1) -> Dict[str, Any]:
         """Generate a change report for the specified number of days."""
         try:
+            # Ensure repositories are initialized
+            await self._ensure_repos()
+
             from src.utilities.models import PaginationParams
 
             # Get recent changes
